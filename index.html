@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1C1B1F">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root{
+    --bg:#1C1B1F;
+    --surface:#242228;
+    --surface-2:#2D2A33;
+    --hairline:#39363f;
+    --ink:#F2EFE9;
+    --ink-dim:#A9A3B0;
+    --ink-faint:#75707c;
+    --amber:#E8A33D;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap{
+    max-width:560px;
+    margin:0 auto;
+    padding:28px 18px 60px;
+  }
+  header{
+    margin-bottom:22px;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+  }
+  header h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:28px;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  header .sub{
+    font-size:12px;
+    color:var(--ink-dim);
+    margin-top:4px;
+  }
+  .head-text{display:flex;flex-direction:column;}
+  .reset-all{
+    background:none;
+    border:1px solid var(--hairline);
+    color:var(--ink-faint);
+    font-size:11px;
+    font-family:'Inter',sans-serif;
+    padding:6px 10px;
+    border-radius:7px;
+    cursor:pointer;
+  }
+  .reset-all:hover{color:var(--ink-dim); border-color:var(--ink-faint);}
+
+  .total-card{
+    background:var(--surface);
+    border-radius:16px;
+    padding:18px 18px 16px;
+    margin-bottom:18px;
+    border:1px solid var(--hairline);
+  }
+  .total-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+  }
+  .total-eyebrow{
+    font-size:11px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+  .total-points{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:600;
+    font-size:44px;
+    line-height:1;
+    margin-top:6px;
+  }
+  .total-bar{
+    display:flex;
+    height:8px;
+    border-radius:5px;
+    overflow:hidden;
+    margin:14px 0 12px;
+    background:var(--surface-2);
+  }
+  .total-bar .seg{
+    height:100%;
+  }
+  .total-legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 16px;
+  }
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:12px;
+    color:var(--ink-dim);
+  }
+  .legend-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    flex-shrink:0;
+  }
+  .legend-pts{
+    font-family:'JetBrains Mono',monospace;
+    color:var(--ink-faint);
+  }
+  .milestone{
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px solid var(--hairline);
+    font-size:12px;
+    color:var(--ink-faint);
+  }
+  .milestone strong{
+    color:var(--amber);
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  .card{
+    background:var(--surface);
+    border-radius:16px;
+    padding:18px 18px 16px;
+    margin-bottom:14px;
+    border-left:4px solid var(--accent, var(--amber));
+    position:relative;
+    overflow:hidden;
+  }
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .name-input{
+    background:none;
+    border:none;
+    color:var(--ink);
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:16px;
+    padding:2px 0;
+    width:100%;
+    border-bottom:1px solid transparent;
+  }
+  .name-input:focus{
+    outline:none;
+    border-bottom:1px solid var(--accent, var(--amber));
+  }
+  .day-badge{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    color:var(--ink-faint);
+    white-space:nowrap;
+    padding-top:4px;
+  }
+  .points-row{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    margin:10px 0 2px;
+  }
+  .points{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:600;
+    font-size:40px;
+    line-height:1;
+    color:var(--ink);
+  }
+  .points-label{
+    font-size:11px;
+    color:var(--ink-faint);
+  }
+  .ticks{
+    display:flex;
+    gap:5px;
+    flex-wrap:wrap;
+    margin:10px 0 14px;
+    min-height:10px;
+  }
+  .tick-group{
+    display:flex;
+    gap:2.5px;
+    padding-right:4px;
+    border-right:1px solid var(--hairline);
+  }
+  .tick-group:last-child{border-right:none;padding-right:0;}
+  .tick{
+    width:2px;
+    height:10px;
+    border-radius:1px;
+    background:var(--accent, var(--amber));
+    opacity:0.55;
+  }
+  .tick.last{opacity:1;}
+  .day-text{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+  }
+  .controls{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .amt-input{
+    width:56px;
+    background:var(--surface-2);
+    border:1px solid var(--hairline);
+    color:var(--ink);
+    border-radius:9px;
+    padding:9px 8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    text-align:center;
+  }
+  .amt-input:focus{outline:none; border-color:var(--accent, var(--amber));}
+  .btn{
+    border:none;
+    border-radius:9px;
+    padding:9px 14px;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .btn-add{
+    background:var(--accent, var(--amber));
+    color:#1C1B1F;
+  }
+  .btn-add:active{transform:scale(0.97);}
+  .btn-subtract{
+    background:var(--surface-2);
+    color:var(--ink);
+    border:1px solid var(--hairline);
+  }
+  .btn-subtract:active{transform:scale(0.97);}
+  .btn-subtract:hover{border-color:var(--ink-faint);}
+  .btn-ghost{
+    background:none;
+    border:1px solid var(--hairline);
+    color:var(--ink-dim);
+  }
+  .btn-ghost:hover{border-color:var(--ink-faint); color:var(--ink);}
+
+  .base-panel{
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px solid var(--hairline);
+    display:none;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .base-panel.open{display:flex;}
+  .base-panel label{
+    font-size:11px;
+    color:var(--ink-faint);
+    margin-right:2px;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:18px;
+    left:50%;
+    transform:translateX(-50%) translateY(10px);
+    background:var(--surface-2);
+    border:1px solid var(--hairline);
+    color:var(--ink);
+    padding:10px 18px;
+    border-radius:10px;
+    font-size:13px;
+    opacity:0;
+    transition:opacity 0.25s, transform 0.25s;
+    pointer-events:none;
+    z-index:50;
+  }
+  .toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+  footer{
+    text-align:center;
+    color:var(--ink-faint);
+    font-size:11px;
+    margin-top:18px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="head-text">
+      <h1>Ledger</h1>
+      <div class="sub" id="subtitle">five categories · one point a day</div>
+    </div>
+    <button class="reset-all" id="resetAllBtn">Reset all</button>
+  </header>
+
+  <div class="total-card" id="totalCard"></div>
+
+  <div id="cards"></div>
+
+  <footer>Saved automatically on this device</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ACCENTS = ['#5FA8A0', '#D97757', '#9B8AC4', '#8FAF6E', '#E8A33D'];
+const STORAGE_KEY = 'ledger:categories';
+const today = () => new Date().toISOString().slice(0,10);
+const daysBetween = (a,b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+
+let categories = [];
+let saveTimer = null;
+
+function defaultCategories(){
+  const t = today();
+  return Array.from({length:5}, (_,i) => ({
+    id: 'cat-' + i,
+    name: 'Category ' + (i+1),
+    points: 0,
+    basePoints: 0,
+    createdDate: t,
+    lastDailyDate: t
+  }));
+}
+
+async function loadCategories(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      categories = JSON.parse(res.value);
+    } else {
+      categories = defaultCategories();
+    }
+  } catch(e){
+    categories = defaultCategories();
+  }
+  applyDailyPoints();
+  render();
+  persist();
+}
+
+function persist(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(categories), false);
+    } catch(e){
+      console.error('Save failed', e);
+      showToast('Could not save — changes may be lost');
+    }
+  }, 150);
+}
+
+function applyDailyPoints(){
+  const t = today();
+  let anyAwarded = false;
+  categories.forEach(cat => {
+    if(!cat.lastDailyDate) cat.lastDailyDate = cat.createdDate || t;
+    const diff = daysBetween(cat.lastDailyDate, t);
+    if(diff > 0){
+      cat.points += diff;
+      cat.lastDailyDate = t;
+      anyAwarded = true;
+    }
+  });
+  if(anyAwarded) showToast('Daily points added');
+}
+
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function renderTicks(cat){
+  const t = today();
+  const dayNum = daysBetween(cat.createdDate || t, t) + 1;
+  if(dayNum > 30){
+    return `<div class="day-text">Day ${dayNum} since this category started</div>`;
+  }
+  let html = '';
+  let i = 0;
+  while(i < dayNum){
+    const groupSize = Math.min(5, dayNum - i);
+    html += '<div class="tick-group">';
+    for(let j=0; j<groupSize; j++){
+      const isLast = (i + j === dayNum - 1);
+      html += `<div class="tick${isLast ? ' last' : ''}"></div>`;
+    }
+    html += '</div>';
+    i += groupSize;
+  }
+  return `<div class="ticks">${html}</div>`;
+}
+
+function renderTotal(){
+  const el = document.getElementById('totalCard');
+  const total = categories.reduce((sum, c) => sum + c.points, 0);
+
+  const segs = categories.map((cat, idx) => {
+    const accent = ACCENTS[idx % ACCENTS.length];
+    const pct = total > 0 ? (Math.max(cat.points, 0) / total) * 100 : 0;
+    return { accent, pct, name: cat.name, points: cat.points };
+  });
+
+  const barHtml = total > 0
+    ? segs.map(s => `<div class="seg" style="width:${s.pct}%; background:${s.accent}"></div>`).join('')
+    : `<div class="seg" style="width:100%; background:var(--surface-2)"></div>`;
+
+  const legendHtml = segs.map(s =>
+    `<div class="legend-item"><span class="legend-dot" style="background:${s.accent}"></span>${escapeAttr(s.name)} <span class="legend-pts">${s.points}</span></div>`
+  ).join('');
+
+  const milestoneStep = 50;
+  const nextMilestone = (Math.floor(total / milestoneStep) + 1) * milestoneStep;
+  const toGo = nextMilestone - total;
+
+  el.innerHTML = `
+    <div class="total-top">
+      <div class="total-eyebrow">Total across all categories</div>
+    </div>
+    <div class="total-points">${total}</div>
+    <div class="total-bar">${barHtml}</div>
+    <div class="total-legend">${legendHtml}</div>
+    <div class="milestone"><strong>${toGo}</strong> points to ${nextMilestone}</div>
+  `;
+}
+
+function render(){
+  renderTotal();
+  const container = document.getElementById('cards');
+  container.innerHTML = categories.map((cat, idx) => {
+    const accent = ACCENTS[idx % ACCENTS.length];
+    return `
+    <div class="card" style="--accent:${accent}">
+      <div class="card-top">
+        <input class="name-input" data-idx="${idx}" data-role="name" value="${escapeAttr(cat.name)}" />
+        <div class="day-badge">+1 / day</div>
+      </div>
+      <div class="points-row">
+        <div class="points">${cat.points}</div>
+        <div class="points-label">points</div>
+      </div>
+      ${renderTicks(cat)}
+      <div class="controls">
+        <input class="amt-input" type="number" data-idx="${idx}" data-role="amount" value="1" />
+        <button class="btn btn-add" data-idx="${idx}" data-role="add">Add</button>
+        <button class="btn btn-subtract" data-idx="${idx}" data-role="subtract">Subtract</button>
+        <button class="btn btn-ghost" data-idx="${idx}" data-role="toggleBase">Base points</button>
+      </div>
+      <div class="base-panel" id="base-${idx}">
+        <label>Base</label>
+        <input class="amt-input" type="number" data-idx="${idx}" data-role="baseInput" value="${cat.basePoints}" />
+        <button class="btn btn-ghost" data-idx="${idx}" data-role="saveBase">Save base</button>
+        <button class="btn btn-ghost" data-idx="${idx}" data-role="resetToBase">Reset points to base</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  container.querySelectorAll('[data-role="name"]').forEach(el => {
+    el.addEventListener('change', e => {
+      const idx = +e.target.dataset.idx;
+      categories[idx].name = e.target.value.trim() || categories[idx].name;
+      e.target.value = categories[idx].name;
+      persist();
+    });
+  });
+  container.querySelectorAll('[data-role="add"]').forEach(el => {
+    el.addEventListener('click', e => {
+      const idx = +e.target.dataset.idx;
+      const input = container.querySelector(`[data-idx="${idx}"][data-role="amount"]`);
+      const amt = parseInt(input.value, 10);
+      if(!isNaN(amt) && amt !== 0){
+        categories[idx].points += amt;
+        persist();
+        render();
+        showToast(`${amt > 0 ? '+' : ''}${amt} to ${categories[idx].name}`);
+      }
+    });
+  });
+  container.querySelectorAll('[data-role="subtract"]').forEach(el => {
+    el.addEventListener('click', e => {
+      const idx = +e.target.dataset.idx;
+      const input = container.querySelector(`[data-idx="${idx}"][data-role="amount"]`);
+      const amt = parseInt(input.value, 10);
+      if(!isNaN(amt) && amt !== 0){
+        categories[idx].points -= amt;
+        persist();
+        render();
+        showToast(`-${amt} from ${categories[idx].name}`);
+      }
+    });
+  });
+  container.querySelectorAll('[data-role="toggleBase"]').forEach(el => {
+    el.addEventListener('click', e => {
+      const idx = +e.target.dataset.idx;
+      document.getElementById(`base-${idx}`).classList.toggle('open');
+    });
+  });
+  container.querySelectorAll('[data-role="saveBase"]').forEach(el => {
+    el.addEventListener('click', e => {
+      const idx = +e.target.dataset.idx;
+      const input = container.querySelector(`[data-idx="${idx}"][data-role="baseInput"]`);
+      const val = parseInt(input.value, 10);
+      if(!isNaN(val)){
+        categories[idx].basePoints = val;
+        persist();
+        showToast(`Base points set for ${categories[idx].name}`);
+      }
+    });
+  });
+  container.querySelectorAll('[data-role="resetToBase"]').forEach(el => {
+    el.addEventListener('click', e => {
+      const idx = +e.target.dataset.idx;
+      categories[idx].points = categories[idx].basePoints;
+      persist();
+      render();
+      showToast(`${categories[idx].name} reset to base`);
+    });
+  });
+}
+
+function escapeAttr(s){
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+}
+
+document.getElementById('resetAllBtn').addEventListener('click', () => {
+  if(confirm('Reset all categories to defaults? This clears all points and names.')){
+    categories = defaultCategories();
+    persist();
+    render();
+    showToast('All categories reset');
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible'){
+    applyDailyPoints();
+    render();
+    persist();
+  }
+});
+
+loadCategories();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW registration failed', err));
+  });
+}
+
+</script>
+</body>
+</html>
